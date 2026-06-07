@@ -1,0 +1,12 @@
+[Unit]
+Description=URL Shortener
+After=network.target docker.service
+
+[Service]
+WorkingDirectory=/root/trimmery/url-shortener
+EnvironmentFile=/root/trimmery/url-shortener/.env
+ExecStart=/root/trimmery/url-shortener/bin/server
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

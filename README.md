@@ -1,6 +1,6 @@
 # TRIMMERY
 
-TRIMMERY — сервис сокращения ссылок и генерации QR-кодов.
+TRIMMERY — сервис сокращения ссылок и генерации QR-кодов (https://tr1mmery.ru/).
 
 Учебный full-stack проект по кейсу Т1: "Сервис для сокращения URL-адресов и генерации QR-кодов".
 
@@ -24,7 +24,7 @@ Frontend:
 - React;
 - Vite;
 - CSS;
-- библиотека `qrcode` как fallback для анонимных ссылок.
+- библиотека `qrcode` для анонимных ссылок.
 
 Backend:
 
@@ -38,7 +38,7 @@ Backend:
 ## Структура проекта
 
 ```text
-t1/
+trimmery/
   trimmery/       # frontend на React + Vite
   url-shortener/  # backend на Go + Gin + PostgreSQL
 ```
@@ -47,17 +47,34 @@ Frontend общается с backend по REST API. PostgreSQL поднимае�
 
 ## Что реализовано
 
-- `POST /shorten` — создание короткой ссылки;
-- `GET /:code` — редирект по короткому коду;
-- регистрация и вход пользователя;
-- JWT-авторизация;
-- dashboard / личный кабинет пользователя;
-- `GET /api/links` — список ссылок пользователя;
-- backend QR для авторизованных пользовательских ссылок;
+### Публичные endpoint'ы
+
+- `GET /health` — проверка работоспособности backend;
+- `POST /shorten` — создание короткой ссылки, поддерживает обычную генерацию кода и кастомный alias;
+- `GET /:code` — редирект по короткому коду на исходный URL;
+- `GET /:code` для несуществующей ссылки — HTML-страница "Ссылка не найдена" в стиле сайта.
+
+### Авторизация
+
+- `POST /auth/register` — регистрация пользователя;
+- `POST /auth/login` — вход пользователя;
+- JWT-авторизация для защищённых endpoint'ов.
+
+### Защищённые endpoint'ы личного кабинета
+
+- `GET /api/links` — список активных ссылок пользователя;
+- `GET /api/links/:code/stats` — статистика конкретной ссылки: количество переходов, дата визита, IP и User-Agent;
+- `GET /api/links/:code/qr` — генерация QR-кода на backend для ссылки пользователя;
+- `PATCH /api/links/:code` — редактирование исходного URL и alias;
+- `DELETE /api/links/:code` — мягкое удаление ссылки.
+
+### Frontend
+
+- главная страница с формой сокращения ссылки;
+- личный кабинет пользователя;
+- просмотр, редактирование и удаление ссылок;
+- просмотр статистики переходов;
 - frontend fallback QR для анонимных ссылок;
-- `clicks_count` — базовый счётчик переходов;
-- `PATCH /api/links/:code` — редактирование ссылки;
-- `DELETE /api/links/:code` — удаление ссылки;
 - адаптивный интерфейс.
 
 ## Как запустить локально
@@ -119,26 +136,6 @@ npm run dev -- --host 127.0.0.1 --port 3000
 VITE_API_BASE_URL=http://localhost:8080
 ```
 
-## Основные API endpoints
-
-Public:
-
-- `GET /health` — проверка состояния backend;
-- `POST /shorten` — создание короткой ссылки, анонимно или с JWT;
-- `GET /:code` — редирект на оригинальный URL.
-
-Auth:
-
-- `POST /auth/register` — регистрация пользователя;
-- `POST /auth/login` — вход пользователя.
-
-User:
-
-- `GET /api/links` — получить ссылки авторизованного пользователя;
-- `GET /api/links/:code/qr?size=256` — получить PNG QR-код для пользовательской ссылки;
-- `PATCH /api/links/:code` — изменить оригинальный URL или alias ссылки;
-- `DELETE /api/links/:code` — удалить ссылку пользователя.
-
 ## Проверка backend
 
 ```bash
@@ -168,13 +165,61 @@ npm run build
 9. Отредактировать ссылку.
 10. Удалить ссылку.
 
-## Статус проекта
+## Как запустить на хосте
 
-Проект находится на стадии MVP. Локально реализован основной функционал. Публичный деплой выполняется отдельно.
+### URL на хосте
 
-## Важные замечания
+Перед сборкой и деплоем укажите публичный адрес сайта, а не `localhost`.
 
-- Для пользовательских ссылок QR загружается через backend endpoint с JWT.
-- Для анонимных ссылок используется frontend fallback QR, так как защищённая QR-ручка требует авторизацию.
-- `JWT_ACCESS_TTL` для локальной разработки можно ставить `24h`.
-- `.env` и `.env.goose` не должны попадать в git.
+В `url-shortener/.env`:
+
+```env
+BASE_URL=https://tr1mmery.ru
+```
+
+В `trimmery/.env` (до `npm run build`):
+
+```env
+VITE_API_BASE_URL=https://tr1mmery.ru
+```
+
+В `nginx.conf` поле `server_name` должно совпадать с доменом (`tr1mmery.ru www.tr1mmery.ru`).
+
+### Backend
+
+```bash
+cd url-shortener
+docker compose up -d postgres
+set -a && source .env.goose && set +a
+go run github.com/pressly/goose/v3/cmd/goose@latest up
+set -a && source .env && set +a && go build -o bin/server ./cmd/main.go
+```
+
+### Frontend
+
+```bash
+cd trimmery
+npm install
+npm run build
+```
+
+### Nginx и systemd
+
+Шаблоны конфигов: `nginx.conf`, `url-shortener.service`.
+
+```bash
+nano /etc/nginx/sites-available/url-shortener
+nano /etc/systemd/system/url-shortener.service
+nginx -t && systemctl reload nginx
+systemctl restart url-shortener
+```
+
+### SSL-сертификат (Certbot)
+
+Перед выпуском сертификата домен должен указывать на сервер (A-запись), а nginx — быть запущен с конфигом для `tr1mmery.ru`.
+
+```bash
+apt install -y certbot python3-certbot-nginx
+certbot --nginx -d tr1mmery.ru -d www.tr1mmery.ru
+nginx -t && systemctl reload nginx
+```

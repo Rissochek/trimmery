@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ссылка не найдена — Trimmery</title>
+  <link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      min-height: 100vh;
+      background: #ffe3dd;
+      font-family: 'League Spartan', Arial, Helvetica, sans-serif;
+      color: #251f1d;
+    }
+    .page {
+      width: min(1180px, calc(100vw - 32px));
+      min-height: calc(100vh - 28px);
+      margin: 14px auto;
+      padding: 34px 38px;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      border-bottom: 1px solid #8f807c;
+      padding-bottom: 24px;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: #1e1e1e;
+      border: none;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+    }
+    .logo-svg { width: 32px; height: 32px; }
+    .logo-text {
+      font-weight: 300;
+      font-size: 30px;
+      position: relative;
+      top: 3px;
+    }
+    .main {
+      padding-top: 80px;
+      display: flex;
+      justify-content: center;
+    }
+    .card {
+      width: min(480px, 100%);
+      background: #ffbba7;
+      padding: 40px 36px;
+      border: 1px solid rgba(143, 128, 124, 0.65);
+      border-radius: 8px;
+      box-shadow: 0 20px 45px rgba(74, 64, 61, 0.12);
+      text-align: center;
+    }
+    .card-icon {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+    .card h1 {
+      margin: 0 0 12px;
+      font-size: 36px;
+      font-weight: 600;
+      line-height: 1;
+      color: #251f1d;
+    }
+    .card p {
+      margin: 0 0 8px;
+      font-size: 16px;
+      color: #5d5552;
+      line-height: 1.35;
+    }
+    .code-badge {
+      display: inline-block;
+      margin: 12px 0 20px;
+      padding: 6px 18px;
+      background: #ffe3dd;
+      border: 1px solid #8f807c;
+      border-radius: 3px;
+      font-size: 15px;
+      color: #4a403d;
+      font-family: monospace;
+      letter-spacing: 0.03em;
+    }
+    .home-btn {
+      display: inline-block;
+      margin-top: 16px;
+      padding: 12px 32px;
+      background: #4b413f;
+      color: #ffe3dd;
+      font-family: 'League Spartan', Arial, sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      border: none;
+      border-radius: 3px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .home-btn:hover { opacity: 0.88; }
+    @media (max-width: 760px) {
+      .page { padding: 24px 18px; }
+      .card { padding: 30px 20px; }
+      .card h1 { font-size: 28px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="header">
+      <a href="/" class="logo">
+        <svg class="logo-svg" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M36 26V38C36 39.0609 35.5786 40.0783 34.8284 40.8284C34.0783 41.5786 33.0609 42 32 42H10C8.93913 42 7.92172 41.5786 7.17157 40.8284C6.42143 40.0783 6 39.0609 6 38V16C6 14.9391 6.42143 13.9217 7.17157 13.1716C7.92172 12.4214 8.93913 12 10 12H22M30 6H42M42 6V18M42 6L20 28" stroke="#1E1E1E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="logo-text">TRIMMERY</span>
+      </a>
+    </header>
+    <main class="main">
+      <div class="card">
+        <h1>Ссылка не найдена</h1>
+        <p>Короткая ссылка с кодом</p>
+        <div class="code-badge">{{CODE}}</div>
+        <p>не существует или была удалена.</p>
+        <a href="/" class="home-btn">На главную</a>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
